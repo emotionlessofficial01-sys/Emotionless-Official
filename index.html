@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Form</title>
+    <style>
+        /* आपका CSS यहाँ */
+        body { font-family: sans-serif; }
+        input, textarea { width: 100%; margin: 5px 0; }
+        button { background: green; color: white; }
+    </style>
+</head>
+<body>
+    <form id="myForm">
+        <input type="text" name="Name" placeholder="Your Name">
+        <input type="email" name="Email" placeholder="Your Email">
+        <textarea name="Message" placeholder="Your Message"></textarea>
+        <button type="submit">Submit</button>
+    </form>
+    <div id="response"></div>
+
+    <script>
+        // आपका JavaScript यहाँ
+        const form = document.getElementById('myForm');
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwDxlUb6PuwDV-5UEz9PLQQKurDkJXmhhaWMxFtScitH07AbOxSmDijlMiqEz-XMaR5Uw/exec'; // अपना असली URL डालें
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const responseDiv = document.getElementById('response');
+            responseDiv.textContent = 'Sending...';
+            try {
+                const res = await fetch(scriptURL, {
+                    method: 'POST',
+                    body: new FormData(form)
+                });
+                const data = await res.json();
+                if (data.result === 'success') {
+                    responseDiv.textContent = '✅ Data saved to Google Sheet!';
+                    form.reset();
+                } else {
+                    responseDiv.textContent = '❌ Error: ' + data.error;
+                }
+            } catch (err) {
+                responseDiv.textContent = '❌ Network error: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>
